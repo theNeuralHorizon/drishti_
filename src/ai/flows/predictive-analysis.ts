@@ -9,7 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import fetch from 'node-fetch';
 
 const LatLngSchema = z.object({
@@ -38,7 +38,7 @@ export type BottleneckPredictionOutput = z.infer<typeof BottleneckPredictionOutp
 const findNearbyVenues = ai.defineTool(
     {
       name: 'findNearbyVenues',
-      description: 'Finds nearby stadiums, arenas, and large venues based on latitude and longitude.',
+      description: 'Finds nearby stadiums, arenas, convention centers, tourist attractions, and large transit stations based on latitude and longitude.',
       inputSchema: LatLngSchema,
       outputSchema: z.object({
           venues: z.array(z.object({
@@ -54,7 +54,8 @@ const findNearbyVenues = ai.defineTool(
       }
       const { lat, lng } = input;
       const radius = 5000; // 5km radius
-      const types = 'stadium'; // Places API type for stadiums/arenas
+      // Broadened types for more comprehensive results
+      const types = 'stadium|convention_center|tourist_attraction|train_station|transit_station|shopping_mall|park';
       
       const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=${radius}&type=${types}&key=${apiKey}`;
 
@@ -91,11 +92,11 @@ const predictiveAnalysisPrompt = ai.definePrompt({
     output: { schema: BottleneckPredictionOutputSchema },
     tools: [findNearbyVenues],
     prompt: `You are a predictive analysis expert for event security. 
-    Your goal is to identify potential crowd bottlenecks around large venues.
-    Use the findNearbyVenues tool to locate stadiums and arenas near the given center point.
-    Based on the identified venues and current time (assume it's peak event time), generate 3-5 realistic bottleneck predictions.
-    For each prediction, provide the location name, a plausible time estimate for risk, a risk level, and a crowd density percentage.
-    Be creative and logical in your predictions, considering common congregation points like entrances, exits, and nearby transit stations.
+    Your goal is to identify potential crowd bottlenecks around large venues and public spaces.
+    Use the findNearbyVenues tool to locate stadiums, arenas, convention centers, tourist spots, and transit hubs near the given center point.
+    Based on the identified venues and the current time (assume it is a busy period like an evening or weekend), generate 3-5 realistic and specific bottleneck predictions.
+    For each prediction, provide a precise location name (e.g., 'Main Entrance of Chinnaswamy Stadium' or 'MG Road Metro Station Exit A'), a plausible time estimate for the risk to become critical, a risk level, and a crowd density percentage.
+    Be creative and logical in your predictions. Consider common congregation points like entrances, exits, security checkpoints, nearby transit stations, and popular food courts or intersections.
     Current Location Center: lat: {{{center.lat}}}, lng: {{{center.lng}}}`,
 });
 
@@ -112,16 +113,21 @@ const predictiveAnalysisFlow = ai.defineFlow(
 );
 
 export async function getBottleneckPredictions(input: BottleneckPredictionInput): Promise<BottleneckPredictionOutput> {
-    // In a real app, you would have more complex logic here.
-    // For this demo, we are directly calling the flow.
     try {
-        return await predictiveAnalysisFlow(input);
+        const result = await predictiveAnalysisFlow(input);
+        // Handle cases where the AI might return fewer predictions
+        if (!result.predictions || result.predictions.length === 0) {
+            return {
+                predictions: [{ location: "No specific bottlenecks found.", time: "N/A", risk: "Low", density: "N/A"}]
+            };
+        }
+        return result;
     } catch(e) {
         console.error("Flow execution failed", e);
         // Fallback to mock data if the flow fails
         return {
             predictions: [
-                { location: "AI Flow Execution Failed", time: "N/A", risk: "High", density: "N/A" },
+                { location: "AI Analysis Failed", time: "N/A", risk: "High", density: "N/A" },
             ]
         };
     }
