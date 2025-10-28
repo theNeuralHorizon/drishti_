@@ -8,6 +8,7 @@ import {
   LocateFixed,
   ScanSearch,
   Users,
+  ShieldAlert,
 } from 'lucide-react';
 
 import {
@@ -42,6 +43,11 @@ const navItems = [
     href: '/lost-and-found',
     icon: Users,
     label: 'Lost & Found',
+  },
+  {
+    href: '/threat-assessment',
+    icon: ShieldAlert,
+    label: 'Threat Assessment',
   },
 ];
 
