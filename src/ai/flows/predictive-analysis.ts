@@ -50,7 +50,8 @@ const findNearbyVenues = ai.defineTool(
     async (input) => {
       const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
       if (!apiKey) {
-          throw new Error('Google Maps API key is not configured.');
+          console.error('Google Maps API key is not configured.');
+          return { venues: [] };
       }
       const { lat, lng } = input;
       const radius = 5000; // 5km radius
@@ -61,20 +62,36 @@ const findNearbyVenues = ai.defineTool(
 
       try {
         const response = await fetch(url);
+        if (!response.ok) {
+            console.error(`Places API request failed with status: ${response.status}`);
+            return { venues: [] };
+        }
+
         const data: any = await response.json();
 
-        if (data.status !== 'OK') {
+        if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') {
             console.error('Places API Error:', data.error_message || data.status);
             return { venues: [] };
         }
 
-        const venues = data.results.map((place: any) => ({
-            name: place.name,
-            location: {
-                lat: place.geometry.location.lat,
-                lng: place.geometry.location.lng,
-            },
-        }));
+        if (!data.results || data.results.length === 0) {
+            return { venues: [] };
+        }
+
+        const venues = data.results
+            .map((place: any) => {
+                if (place.name && place.geometry && place.geometry.location) {
+                    return {
+                        name: place.name,
+                        location: {
+                            lat: place.geometry.location.lat,
+                            lng: place.geometry.location.lng,
+                        },
+                    };
+                }
+                return null;
+            })
+            .filter((venue: any): venue is { name: string; location: { lat: number; lng: number } } => venue !== null);
 
         return { venues };
 
@@ -118,7 +135,7 @@ export async function getBottleneckPredictions(input: BottleneckPredictionInput)
         // Handle cases where the AI might return fewer predictions
         if (!result || !result.predictions || result.predictions.length === 0) {
             return {
-                predictions: [{ location: "No specific bottlenecks found.", time: "N/A", risk: "Low", density: "N/A"}]
+                predictions: [{ location: "No specific bottlenecks found in the analyzed area.", time: "N/A", risk: "Low", density: "N/A"}]
             };
         }
         return result;
@@ -127,7 +144,7 @@ export async function getBottleneckPredictions(input: BottleneckPredictionInput)
         // Fallback to mock data if the flow fails
         return {
             predictions: [
-                { location: "AI Analysis Failed", time: "N/A", risk: "High", density: "N/A" },
+                { location: "AI Analysis currently unavailable.", time: "N/A", risk: "High", density: "N/A" },
             ]
         };
     }
