@@ -18,7 +18,8 @@ import {
   Users,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Map as GoogleMap, Marker } from '@/components/map';
+import { Map as GoogleMap, Marker, SearchBox } from '@/components/map';
+import { useState } from 'react';
 
 const incidents = [
   {
@@ -83,7 +84,7 @@ const getMarkerIcon = (priority: string) => {
       : '#3b82f6'; // blue-500
 
   // Ensure google object is available
-  if (typeof google === 'undefined' || !google.maps) {
+  if (typeof window === 'undefined' || !window.google || !window.google.maps) {
     return undefined;
   }
 
@@ -98,11 +99,36 @@ const getMarkerIcon = (priority: string) => {
 };
 
 export default function DispatchPage() {
+  const [center, setCenter] = useState({ lat: 12.9716, lng: 77.5946 });
+  const [customMarker, setCustomMarker] = useState<google.maps.LatLngLiteral | null>(null);
+
+  const handlePlaceSelected = (place: google.maps.places.PlaceResult) => {
+    if (place.geometry?.location) {
+      const newPos = {
+        lat: place.geometry.location.lat(),
+        lng: place.geometry.location.lng(),
+      };
+      setCenter(newPos);
+      setCustomMarker(newPos);
+    }
+  };
+
+  const handleMarkerDrag = (e: google.maps.MapMouseEvent) => {
+      if (e.latLng) {
+          const newPos = {
+              lat: e.latLng.lat(),
+              lng: e.latLng.lng(),
+          };
+          setCustomMarker(newPos);
+          setCenter(newPos);
+      }
+  };
+
   return (
     <>
       <PageHeader
         title="Automated Resource Dispatch"
-        description="Automatically identify incidents, find nearest units, and dispatch them via optimal routes."
+        description="Automatically identify incidents, find nearest units, and dispatch them via optimal routes. Search for a landmark to add a draggable pin."
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -116,7 +142,8 @@ export default function DispatchPage() {
             </CardHeader>
             <CardContent>
               <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
-                <GoogleMap>
+                <GoogleMap center={center}>
+                  <SearchBox onPlaceSelected={handlePlaceSelected} />
                   {incidents.map((incident) => (
                     <Marker
                       key={incident.id}
@@ -125,6 +152,14 @@ export default function DispatchPage() {
                       icon={getMarkerIcon(incident.priority)}
                     />
                   ))}
+                  {customMarker && (
+                      <Marker
+                        position={customMarker}
+                        title={"Custom Location"}
+                        draggable={true}
+                        onDragEnd={handleMarkerDrag}
+                      />
+                  )}
                 </GoogleMap>
               </div>
             </CardContent>

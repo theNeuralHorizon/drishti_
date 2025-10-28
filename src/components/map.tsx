@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Wrapper, Status } from '@googlemaps/react-wrapper';
 import { Loader } from 'lucide-react';
+import { Input } from './ui/input';
 
 const MapComponent = ({
   center,
@@ -107,7 +108,14 @@ const MapComponent = ({
       trafficLayer.setMap(newMap);
       setMap(newMap);
     }
-  }, [ref, map, center, zoom]);
+  }, [ref, map]);
+
+  useEffect(() => {
+    if (map) {
+      map.setCenter(center);
+    }
+  }, [map, center]);
+
 
   return (
     <div ref={ref} className="h-full w-full">
@@ -141,8 +149,10 @@ const render = (status: Status) => {
 };
 
 export const Map = ({
+  center = { lat: 12.9716, lng: 77.5946 },
   children,
 }: {
+  center?: google.maps.LatLngLiteral;
   children: React.ReactNode | React.ReactNode[];
 }) => {
   const [apiKey, setApiKey] = useState<string | null>(null);
@@ -175,7 +185,7 @@ export const Map = ({
   return (
     <Wrapper apiKey={apiKey} render={render} libraries={['places']}>
       <MapComponent
-        center={{ lat: 12.9716, lng: 77.5946 }}
+        center={center}
         zoom={12}
       >
         {children}
@@ -207,4 +217,48 @@ export const Marker = (options: google.maps.MarkerOptions) => {
   }, [marker, options]);
 
   return null;
+};
+
+export const SearchBox = ({
+  map,
+  onPlaceSelected,
+}: {
+  map?: google.maps.Map;
+  onPlaceSelected: (place: google.maps.places.PlaceResult) => void;
+}) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const searchBoxRef = useRef<google.maps.places.SearchBox>();
+
+  useEffect(() => {
+    if (inputRef.current && map && !searchBoxRef.current) {
+      const searchBox = new google.maps.places.SearchBox(inputRef.current);
+      searchBoxRef.current = searchBox;
+      map.controls[google.maps.ControlPosition.TOP_LEFT].push(inputRef.current);
+
+      const listener = searchBox.addListener('places_changed', () => {
+        const places = searchBox.getPlaces();
+        if (places && places.length > 0) {
+          onPlaceSelected(places[0]);
+        }
+      });
+      return () => {
+        google.maps.event.removeListener(listener);
+        // Clean up the control from the map
+        const controls = map.controls[google.maps.ControlPosition.TOP_LEFT];
+        const index = controls.getArray().indexOf(inputRef.current!);
+        if (index > -1) {
+            controls.removeAt(index);
+        }
+      }
+    }
+  }, [inputRef, map, onPlaceSelected]);
+
+  return (
+    <Input
+      ref={inputRef}
+      type="text"
+      placeholder="Search for a landmark..."
+      className="w-72 mt-2 ml-2 bg-background/80 backdrop-blur-sm"
+    />
+  );
 };
