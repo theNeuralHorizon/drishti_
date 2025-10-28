@@ -1,6 +1,5 @@
 'use server';
 
-import { findMissingPerson } from '@/ai/flows/lost-and-found';
 import { z } from 'zod';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -22,22 +21,6 @@ const schema = z.object({
   eventDescription: z.string().min(1, 'Event description is required.'),
 });
 
-const fileToDataURI = (file: File) => {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            if (event.target && typeof event.target.result === 'string') {
-                resolve(event.target.result);
-            } else {
-                reject(new Error("Failed to read file."));
-            }
-        };
-        reader.onerror = (error) => {
-            reject(error);
-        };
-        reader.readAsDataURL(file);
-    });
-};
 
 export async function findMissingPersonAction(
   prevState: any,
@@ -50,32 +33,15 @@ export async function findMissingPersonAction(
   });
 
   if (!validatedFields.success) {
-    // This is a simplified error handling. In a real app, you'd want to
-    // return field-specific errors.
     const errorMessages = validatedFields.error.issues.map(i => i.message).join(' ');
     return {
         status: 'error',
+        location: null,
+        confidence: null,
         notes: errorMessages,
     }
   }
   
-  const { photo, additionalDetails, eventDescription } = validatedFields.data;
-
-  // In a real app, we would call the GenAI flow.
-  // We are returning a mock response to simulate the AI's output.
-  // try {
-  //   const photoDataUri = await fileToDataURI(photo) as string;
-  //   const result = await findMissingPerson({ 
-  //     photoDataUri,
-  //     additionalDetails,
-  //     eventDescription
-  //   });
-  //   return result;
-  // } catch (error) {
-  //   console.error(error);
-  //   return { status: 'not_found', notes: 'An error occurred during the search.' };
-  // }
-
   // Returning mock data for demonstration
   return new Promise((resolve) => {
     setTimeout(() => {

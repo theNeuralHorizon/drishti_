@@ -24,11 +24,11 @@ function SubmitButton() {
     <Button type="submit" disabled={pending} className="w-full" size="lg">
       {pending ? (
         <>
-          <Loader className="mr-2 animate-spin" /> Analyzing Video...
+          <Loader className="mr-2 h-5 w-5 animate-spin" /> Analyzing Video...
         </>
       ) : (
         <>
-          <Shield className="mr-2" /> Assess Threat Level
+          <Shield className="mr-2 h-5 w-5" /> Assess Threat Level
         </>
       )}
     </Button>
@@ -115,7 +115,7 @@ export default function ThreatAssessmentPage() {
                       id="video"
                       name="video"
                       type="file"
-                      accept="video/*"
+                      accept="video/mp4,video/webm,video/mov,video/quicktime"
                       onChange={handleFileChange}
                       required
                       className="hidden"

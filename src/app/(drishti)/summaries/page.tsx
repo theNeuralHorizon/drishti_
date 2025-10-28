@@ -16,11 +16,11 @@ function SubmitButton() {
     <Button type="submit" disabled={pending}>
       {pending ? (
         <>
-          <Loader className="mr-2 animate-spin" /> Generating...
+          <Loader className="mr-2 h-4 w-4 animate-spin" /> Generating...
         </>
       ) : (
         <>
-          <Sparkles className="mr-2" /> Generate Summary
+          <Sparkles className="mr-2 h-4 w-4" /> Generate Summary
         </>
       )}
     </Button>

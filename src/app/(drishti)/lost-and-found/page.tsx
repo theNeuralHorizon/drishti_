@@ -28,9 +28,6 @@ import { findMissingPersonAction } from './actions';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
-const missingPersonExampleImage = PlaceHolderImages.find(
-  (img) => img.id === 'missing-person-example'
-);
 const crowdImage = PlaceHolderImages.find((img) => img.id === 'crowd-1');
 
 function SubmitButton() {
@@ -39,11 +36,11 @@ function SubmitButton() {
     <Button type="submit" disabled={pending} className="w-full" size="lg">
       {pending ? (
         <>
-          <Loader className="mr-2 animate-spin" /> Searching...
+          <Loader className="mr-2 h-5 w-5 animate-spin" /> Searching...
         </>
       ) : (
         <>
-          <Search className="mr-2" /> Start Search
+          <Search className="mr-2 h-5 w-5" /> Start Search
         </>
       )}
     </Button>
@@ -201,12 +198,11 @@ export default function LostAndFoundPage() {
                 )}
               </div>
             ) : (
-              <Alert variant="destructive">
+               <Alert variant={state.status === 'error' ? 'destructive': 'default'}>
                 <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>Not Found</AlertTitle>
+                <AlertTitle>{state.status === 'error' ? 'Error' : 'Not Found'}</AlertTitle>
                 <AlertDescription>
-                  The individual was not found in the live feeds. Please check
-                  the photo and details and try again.
+                  {state.notes || 'The individual was not found in the live feeds. Please check the photo and details and try again.'}
                 </AlertDescription>
               </Alert>
             )}

@@ -29,11 +29,11 @@ function SubmitButton() {
     <Button type="submit" disabled={pending} className="w-full" size="lg">
       {pending ? (
         <>
-          <Loader className="mr-2 animate-spin" /> Analyzing Feed...
+          <Loader className="mr-2 h-5 w-5 animate-spin" /> Analyzing Feed...
         </>
       ) : (
         <>
-          <Scan className="mr-2" /> Scan for Anomalies
+          <Scan className="mr-2 h-5 w-5" /> Scan for Anomalies
         </>
       )}
     </Button>
@@ -88,7 +88,7 @@ export default function AnomalyDetectionPage() {
                     src={currentImage.imageUrl}
                     alt={currentImage.description}
                     fill
-                    className="animate-fade-in object-cover"
+                    className="object-cover transition-opacity duration-1000 ease-in-out"
                     data-ai-hint={currentImage.imageHint}
                   />
                   <div className="absolute top-2 left-2 rounded-md bg-destructive px-2 py-1 text-xs font-bold uppercase text-destructive-foreground">

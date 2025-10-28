@@ -1,10 +1,9 @@
 'use server';
 
-import { assessThreat } from '@/ai/flows/threat-assessment';
 import { z } from 'zod';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
-const ACCEPTED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+const ACCEPTED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'video/mov'];
 
 const schema = z.object({
   video: z
@@ -32,7 +31,9 @@ export async function assessThreatAction(
   if (!validatedFields.success) {
     const errorMessages = validatedFields.error.issues.map(i => i.message).join(' ');
     return {
-        status: 'error',
+        threatLevel: null,
+        confidence: null,
+        summary: null,
         error: errorMessages,
     }
   }
