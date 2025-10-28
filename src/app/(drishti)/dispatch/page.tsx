@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -7,7 +6,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import {
   AlertTriangle,
   HeartPulse,
@@ -15,10 +13,10 @@ import {
   ShieldCheck,
   Siren,
   UserCheck,
+  Users,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-
-const liveMapImage = PlaceHolderImages.find((img) => img.id === 'live-map');
+import { Map as GoogleMap, Marker } from '@/components/map';
 
 const incidents = [
   {
@@ -28,6 +26,7 @@ const incidents = [
     priority: 'Critical',
     icon: HeartPulse,
     color: 'text-red-500',
+    position: { lat: 40.75, lng: -73.9855 },
   },
   {
     id: 'INC-002',
@@ -36,6 +35,7 @@ const incidents = [
     priority: 'High',
     icon: AlertTriangle,
     color: 'text-amber-500',
+    position: { lat: 40.746, lng: -73.988 },
   },
   {
     id: 'INC-003',
@@ -44,6 +44,7 @@ const incidents = [
     priority: 'Medium',
     icon: Users,
     color: 'text-blue-500',
+    position: { lat: 40.748, lng: -73.982 },
   },
 ];
 
@@ -71,6 +72,24 @@ const units = [
   },
 ];
 
+const getMarkerIcon = (priority: string) => {
+  const color =
+    priority === 'Critical'
+      ? '#ef4444' // red-500
+      : priority === 'High'
+      ? '#f59e0b' // amber-500
+      : '#3b82f6'; // blue-500
+
+  return {
+    path: google.maps.SymbolPath.CIRCLE,
+    fillColor: color,
+    fillOpacity: 1,
+    strokeColor: '#ffffff',
+    strokeWeight: 2,
+    scale: 10,
+  };
+};
+
 export default function DispatchPage() {
   return (
     <>
@@ -89,24 +108,18 @@ export default function DispatchPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {liveMapImage && (
-                <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
-                  <Image
-                    src={liveMapImage.imageUrl}
-                    alt={liveMapImage.description}
-                    fill
-                    className="object-cover brightness-75"
-                    data-ai-hint={liveMapImage.imageHint}
-                  />
-                  {/* Mock incident markers */}
-                  <div className="absolute top-[30%] left-[40%] text-red-500">
-                    <MapPin className="h-8 w-8 fill-current" />
-                  </div>
-                  <div className="absolute top-[60%] left-[70%] text-amber-500">
-                    <MapPin className="h-8 w-8 fill-current" />
-                  </div>
-                </div>
-              )}
+              <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
+                <GoogleMap>
+                  {incidents.map((incident) => (
+                    <Marker
+                      key={incident.id}
+                      position={incident.position}
+                      title={incident.type}
+                      icon={getMarkerIcon(incident.priority)}
+                    />
+                  ))}
+                </GoogleMap>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -123,11 +136,22 @@ export default function DispatchPage() {
               <div className="space-y-3">
                 {incidents.map((incident) => (
                   <div key={incident.id} className="flex items-start gap-3">
-                    <incident.icon className={`mt-1 h-5 w-5 shrink-0 ${incident.color}`} />
+                    <incident.icon
+                      className={`mt-1 h-5 w-5 shrink-0 ${incident.color}`}
+                    />
                     <div>
                       <p className="font-semibold">{incident.type}</p>
-                      <p className="text-sm text-muted-foreground">{incident.location}</p>
-                      <Badge variant={incident.priority === 'Critical' ? 'destructive' : 'secondary'} className="mt-1">
+                      <p className="text-sm text-muted-foreground">
+                        {incident.location}
+                      </p>
+                      <Badge
+                        variant={
+                          incident.priority === 'Critical'
+                            ? 'destructive'
+                            : 'secondary'
+                        }
+                        className="mt-1"
+                      >
                         {incident.priority}
                       </Badge>
                     </div>
@@ -144,13 +168,29 @@ export default function DispatchPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-            <div className="space-y-3">
+              <div className="space-y-3">
                 {units.map((unit) => (
                   <div key={unit.id} className="flex items-start gap-3">
-                    <unit.icon className={`mt-1 h-5 w-5 shrink-0 ${unit.status === 'Available' ? 'text-green-500' : 'text-muted-foreground'}`} />
+                    <unit.icon
+                      className={`mt-1 h-5 w-5 shrink-0 ${
+                        unit.status === 'Available'
+                          ? 'text-green-500'
+                          : 'text-muted-foreground'
+                      }`}
+                    />
                     <div>
-                      <p className="font-semibold">{unit.id} - {unit.type}</p>
-                      <p className={`text-sm ${unit.status === 'Available' ? 'text-green-500' : 'text-muted-foreground'}`}>{unit.status}</p>
+                      <p className="font-semibold">
+                        {unit.id} - {unit.type}
+                      </p>
+                      <p
+                        className={`text-sm ${
+                          unit.status === 'Available'
+                            ? 'text-green-500'
+                            : 'text-muted-foreground'
+                        }`}
+                      >
+                        {unit.status}
+                      </p>
                     </div>
                   </div>
                 ))}

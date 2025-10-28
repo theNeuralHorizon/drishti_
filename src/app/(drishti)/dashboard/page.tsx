@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   Card,
@@ -17,10 +16,8 @@ import {
   Siren,
   Users,
 } from 'lucide-react';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
-
-const liveMapImage = PlaceHolderImages.find((img) => img.id === 'live-map');
+import { Map as GoogleMap } from '@/components/map';
 
 const quickAccessItems = [
   {
@@ -80,17 +77,11 @@ export default function DashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {liveMapImage && (
-              <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
-                <Image
-                  src={liveMapImage.imageUrl}
-                  alt={liveMapImage.description}
-                  fill
-                  className="object-cover"
-                  data-ai-hint={liveMapImage.imageHint}
-                />
-              </div>
-            )}
+            <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
+              <GoogleMap>
+                 {/* Markers can be added here */}
+              </GoogleMap>
+            </div>
           </CardContent>
         </Card>
 
