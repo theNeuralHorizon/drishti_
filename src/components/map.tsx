@@ -103,6 +103,8 @@ const MapComponent = ({
           },
         ],
       });
+      const trafficLayer = new google.maps.TrafficLayer();
+      trafficLayer.setMap(newMap);
       setMap(newMap);
     }
   }, [ref, map, center, zoom]);
@@ -171,7 +173,7 @@ export const Map = ({
   }
 
   return (
-    <Wrapper apiKey={apiKey} render={render}>
+    <Wrapper apiKey={apiKey} render={render} libraries={['places']}>
       <MapComponent
         center={{ lat: 40.7484, lng: -73.9857 }}
         zoom={14}

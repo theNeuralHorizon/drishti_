@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   Card,
@@ -15,9 +17,12 @@ import {
   Map,
   Siren,
   Users,
+  Loader,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Map as GoogleMap } from '@/components/map';
+import { getBottleneckPredictions } from '@/ai/flows/predictive-analysis';
+import { useEffect, useState } from 'react';
 
 const quickAccessItems = [
   {
@@ -50,14 +55,35 @@ const quickAccessItems = [
   },
 ];
 
-const bottleneckPredictions = [
-    { id: 1, location: "Main Stage Entrance", time: "15 mins", risk: "High", density: "95%" },
-    { id: 2, location: "Food Court Delta", time: "25 mins", risk: "Medium", density: "78%" },
-    { id: 3, location: "Exit 4 Tunnel", time: "18 mins", risk: "High", density: "92%" },
-];
-
+type Prediction = {
+  location: string;
+  time: string;
+  risk: 'Low' | 'Medium' | 'High';
+  density: string;
+};
 
 export default function DashboardPage() {
+  const [predictions, setPredictions] = useState<Prediction[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPredictions = async () => {
+      try {
+        setLoading(true);
+        const center = { lat: 40.7484, lng: -73.9857 }; // Default map center
+        const result = await getBottleneckPredictions({ center });
+        setPredictions(result.predictions);
+      } catch (error) {
+        console.error("Failed to get bottleneck predictions:", error);
+        setPredictions([]); // Or set some error state
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPredictions();
+  }, []);
+
+
   return (
     <>
       <PageHeader
@@ -95,8 +121,13 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-                {bottleneckPredictions.map((prediction) => (
-                    <div key={prediction.id} className="flex items-center gap-4 rounded-md border p-3">
+                {loading ? (
+                   <div className="flex h-48 items-center justify-center">
+                        <Loader className="animate-spin text-primary" />
+                   </div>
+                ) : predictions.length > 0 ? (
+                  predictions.map((prediction, index) => (
+                    <div key={index} className="flex items-center gap-4 rounded-md border p-3">
                         <div className={`flex h-12 w-12 items-center justify-center rounded-lg bg-accent/10`}>
                             <p className="font-headline text-lg font-bold text-accent">{prediction.density}</p>
                         </div>
@@ -107,7 +138,14 @@ export default function DashboardPage() {
                             </p>
                         </div>
                     </div>
-                ))}
+                  ))
+                ) : (
+                    <div className="flex h-48 items-center justify-center rounded-lg border-2 border-dashed text-center">
+                        <p className="text-muted-foreground">
+                            No bottleneck predictions available at the moment.
+                        </p>
+                    </div>
+                )}
             </div>
           </CardContent>
         </Card>
