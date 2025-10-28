@@ -1,3 +1,5 @@
+'use client';
+
 import { PageHeader } from '@/components/page-header';
 import {
   Card,
@@ -79,6 +81,11 @@ const getMarkerIcon = (priority: string) => {
       : priority === 'High'
       ? '#f59e0b' // amber-500
       : '#3b82f6'; // blue-500
+
+  // Ensure google object is available
+  if (typeof google === 'undefined' || !google.maps) {
+    return undefined;
+  }
 
   return {
     path: google.maps.SymbolPath.CIRCLE,
