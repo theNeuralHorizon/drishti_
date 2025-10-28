@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { useFormState, useFormStatus } from 'react-dom';
-import { AlertTriangle, Flame, Loader, Scan, Wind } from 'lucide-react';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
+import { AlertTriangle, Flame, Loader, Scan, Users, Wind } from 'lucide-react';
 
 import { PageHeader } from '@/components/page-header';
 import {
@@ -50,7 +51,7 @@ const initialState = { anomalies: [] };
 
 export default function AnomalyDetectionPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [state, formAction] = useFormState(
+  const [state, formAction] = useActionState(
     detectAnomaliesAction,
     initialState
   );

@@ -1,8 +1,8 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useState } from 'react';
+import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
-import { useState } from 'react';
 import {
   Camera,
   Loader,
@@ -58,7 +58,7 @@ const initialState = {
 };
 
 export default function LostAndFoundPage() {
-  const [state, formAction] = useFormState(
+  const [state, formAction] = useActionState(
     findMissingPersonAction,
     initialState
   );

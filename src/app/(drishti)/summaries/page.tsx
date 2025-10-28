@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { Bot, Loader, Sparkles, Wand2 } from 'lucide-react';
 
 import { PageHeader } from '@/components/page-header';
@@ -31,7 +32,7 @@ const initialState = {
 };
 
 export default function SummariesPage() {
-  const [state, formAction] = useFormState(
+  const [state, formAction] = useActionState(
     getSituationalSummaryAction,
     initialState
   );
