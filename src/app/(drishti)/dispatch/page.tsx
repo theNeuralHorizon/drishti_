@@ -12,7 +12,6 @@ import {
   AlertTriangle,
   HeartPulse,
   MapPin,
-  Search,
   ShieldCheck,
   Siren,
   UserCheck,
@@ -20,8 +19,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Map as GoogleMap, Marker } from '@/components/map';
-import { useState, useEffect, useRef } from 'react';
-import { Input } from '@/components/ui/input';
+import { useState } from 'react';
 
 const incidents = [
   {
@@ -101,47 +99,12 @@ const getMarkerIcon = (priority: string) => {
 
 export default function DispatchPage() {
   const [center, setCenter] = useState({ lat: 12.9716, lng: 77.5946 });
-  const [customMarker, setCustomMarker] = useState<google.maps.LatLngLiteral | null>(null);
-  
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [autocomplete, setAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
-
-  useEffect(() => {
-    if (inputRef.current && !autocomplete && window.google) {
-      const auto = new window.google.maps.places.Autocomplete(inputRef.current, {
-        fields: ["geometry", "name"],
-      });
-      auto.addListener('place_changed', () => {
-        const place = auto.getPlace();
-        if (place.geometry?.location) {
-          const newPos = {
-            lat: place.geometry.location.lat(),
-            lng: place.geometry.location.lng(),
-          };
-          setCenter(newPos);
-          setCustomMarker(newPos);
-        }
-      });
-      setAutocomplete(auto);
-    }
-  }, [autocomplete]);
-
-  const handleMarkerDragEnd = (e: google.maps.MapMouseEvent) => {
-      if (e.latLng) {
-          const newPos = {
-              lat: e.latLng.lat(),
-              lng: e.latLng.lng(),
-          };
-          setCustomMarker(newPos);
-          setCenter(newPos);
-      }
-  };
 
   return (
     <>
       <PageHeader
         title="Automated Resource Dispatch"
-        description="Automatically identify incidents, find nearest units, and dispatch them via optimal routes. Search for a landmark to add a draggable pin."
+        description="Automatically identify incidents, find nearest units, and dispatch them via optimal routes."
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -164,19 +127,7 @@ export default function DispatchPage() {
                       icon={getMarkerIcon(incident.priority)}
                     />
                   ))}
-                  {customMarker && (
-                      <Marker
-                        position={customMarker}
-                        title={"Custom Location"}
-                        draggable={true}
-                        onDragEnd={handleMarkerDragEnd}
-                      />
-                  )}
                 </GoogleMap>
-              </div>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input ref={inputRef} placeholder="Search to add a custom pin..." className="pl-10" />
               </div>
             </CardContent>
           </Card>

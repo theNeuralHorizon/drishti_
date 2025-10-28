@@ -18,13 +18,11 @@ import {
   Siren,
   Users,
   Loader,
-  Search,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Map as GoogleMap, Marker } from '@/components/map';
 import { getBottleneckPredictions } from '@/ai/flows/predictive-analysis';
-import { useEffect, useState, useRef } from 'react';
-import { Input } from '@/components/ui/input';
+import { useEffect, useState } from 'react';
 
 const quickAccessItems = [
   {
@@ -69,9 +67,6 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [center, setCenter] = useState({ lat: 12.9716, lng: 77.5946 }); // Bengaluru
   const [customMarker, setCustomMarker] = useState<google.maps.LatLngLiteral | null>(center);
-  
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [autocomplete, setAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
 
   useEffect(() => {
     const fetchPredictions = async () => {
@@ -88,27 +83,6 @@ export default function DashboardPage() {
     };
     fetchPredictions();
   }, [center]);
-
-  useEffect(() => {
-    if (inputRef.current && !autocomplete && window.google) {
-      const auto = new window.google.maps.places.Autocomplete(inputRef.current, {
-        fields: ["geometry", "name"],
-        types: ['establishment']
-      });
-      auto.addListener('place_changed', () => {
-        const place = auto.getPlace();
-        if (place.geometry?.location) {
-          const newPos = {
-            lat: place.geometry.location.lat(),
-            lng: place.geometry.location.lng(),
-          };
-          setCustomMarker(newPos);
-          setCenter(newPos);
-        }
-      });
-      setAutocomplete(auto);
-    }
-  }, [autocomplete]);
 
   const handleMarkerDragEnd = (e: google.maps.MapMouseEvent) => {
     if (e.latLng) {
@@ -136,7 +110,7 @@ export default function DashboardPage() {
               Live Event Map
             </CardTitle>
             <CardDescription>
-              Real-time crowd density and incident locations. Search for a landmark to analyze its surroundings.
+              Real-time crowd density and incident locations. Drag the pin to analyze different areas.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -151,10 +125,6 @@ export default function DashboardPage() {
                     />
                  )}
               </GoogleMap>
-            </div>
-             <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input ref={inputRef} placeholder="Search for a stadium or landmark..." className="pl-10" />
             </div>
           </CardContent>
         </Card>
