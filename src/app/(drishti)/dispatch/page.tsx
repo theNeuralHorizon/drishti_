@@ -78,6 +78,9 @@ const units = [
 ];
 
 const getMarkerIcon = (priority: string) => {
+  if (typeof window === 'undefined' || !window.google || !window.google.maps) {
+    return undefined;
+  }
   const color =
     priority === 'Critical'
       ? '#ef4444' // red-500
@@ -85,9 +88,6 @@ const getMarkerIcon = (priority: string) => {
       ? '#f59e0b' // amber-500
       : '#3b82f6'; // blue-500
 
-  if (typeof window === 'undefined' || !window.google || !window.google.maps) {
-    return undefined;
-  }
 
   return {
     path: window.google.maps.SymbolPath.CIRCLE,
@@ -126,7 +126,7 @@ export default function DispatchPage() {
     }
   }, [autocomplete]);
 
-  const handleMarkerDrag = (e: google.maps.MapMouseEvent) => {
+  const handleMarkerDragEnd = (e: google.maps.MapMouseEvent) => {
       if (e.latLng) {
           const newPos = {
               lat: e.latLng.lat(),
@@ -169,7 +169,7 @@ export default function DispatchPage() {
                         position={customMarker}
                         title={"Custom Location"}
                         draggable={true}
-                        onDragEnd={handleMarkerDrag}
+                        onDragEnd={handleMarkerDragEnd}
                       />
                   )}
                 </GoogleMap>

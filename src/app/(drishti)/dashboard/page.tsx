@@ -49,7 +49,7 @@ const quickAccessItems = [
     color: 'text-amber-400',
   },
   {
-    title: 'Lost &amp; Found',
+    title: 'Lost & Found',
     description: 'Find missing persons.',
     icon: Users,
     href: '/lost-and-found',
@@ -68,7 +68,7 @@ export default function DashboardPage() {
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const [loading, setLoading] = useState(true);
   const [center, setCenter] = useState({ lat: 12.9716, lng: 77.5946 });
-  const [customMarker, setCustomMarker] = useState<google.maps.LatLngLiteral | null>(null);
+  const [customMarker, setCustomMarker] = useState<google.maps.LatLngLiteral | null>(center);
   
   const inputRef = useRef<HTMLInputElement>(null);
   const [autocomplete, setAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
@@ -87,12 +87,13 @@ export default function DashboardPage() {
       }
     };
     fetchPredictions();
-  }, []);
+  }, [center]);
 
   useEffect(() => {
     if (inputRef.current && !autocomplete && window.google) {
       const auto = new window.google.maps.places.Autocomplete(inputRef.current, {
         fields: ["geometry", "name"],
+        types: ['establishment']
       });
       auto.addListener('place_changed', () => {
         const place = auto.getPlace();
@@ -109,7 +110,7 @@ export default function DashboardPage() {
     }
   }, [autocomplete]);
 
-  const handleMarkerDrag = (e: google.maps.MapMouseEvent) => {
+  const handleMarkerDragEnd = (e: google.maps.MapMouseEvent) => {
     if (e.latLng) {
         const newPos = {
             lat: e.latLng.lat(),
@@ -135,7 +136,7 @@ export default function DashboardPage() {
               Live Event Map
             </CardTitle>
             <CardDescription>
-              Real-time crowd density and incident locations.
+              Real-time crowd density and incident locations. Search for a landmark to analyze its surroundings.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -144,16 +145,16 @@ export default function DashboardPage() {
                  {customMarker && (
                     <Marker 
                       position={customMarker}
-                      title={"Custom Location"}
+                      title={"Selected Location"}
                       draggable={true}
-                      onDragEnd={handleMarkerDrag}
+                      onDragEnd={handleMarkerDragEnd}
                     />
                  )}
               </GoogleMap>
             </div>
              <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input ref={inputRef} placeholder="Search for a landmark..." className="pl-10" />
+                <Input ref={inputRef} placeholder="Search for a stadium or landmark..." className="pl-10" />
             </div>
           </CardContent>
         </Card>
@@ -164,7 +165,7 @@ export default function DashboardPage() {
               <Gauge className="h-6 w-6" />
               Predictive Analysis
             </CardTitle>
-            <CardDescription>Potential bottlenecks identified by AI.</CardDescription>
+            <CardDescription>Potential bottlenecks identified by AI near the selected location.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
