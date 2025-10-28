@@ -55,7 +55,6 @@ const findNearbyVenues = ai.defineTool(
       }
       const { lat, lng } = input;
       const radius = 5000; // 5km radius
-      // Broadened types for more comprehensive results
       const types = 'stadium|convention_center|tourist_attraction|train_station|transit_station|shopping_mall|park';
       
       const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${lat},${lng}&radius=${radius}&type=${types}&key=${apiKey}`;
@@ -124,28 +123,30 @@ const predictiveAnalysisFlow = ai.defineFlow(
     outputSchema: BottleneckPredictionOutputSchema,
   },
   async (input) => {
-    const { output } = await predictiveAnalysisPrompt(input);
-    return output!;
+    try {
+        const { output } = await predictiveAnalysisPrompt(input);
+        return output!;
+    } catch (e) {
+        console.error("Flow execution failed inside predictiveAnalysisFlow", e);
+        // Return a structured error response that matches the schema
+        return {
+            predictions: [
+                { location: "AI analysis is currently unavailable.", time: "N/A", risk: "Low", density: "N/A" }
+            ]
+        };
+    }
   }
 );
 
 export async function getBottleneckPredictions(input: BottleneckPredictionInput): Promise<BottleneckPredictionOutput> {
-    try {
-        const result = await predictiveAnalysisFlow(input);
-        // Handle cases where the AI might return fewer predictions
-        if (!result || !result.predictions || result.predictions.length === 0) {
-            return {
-                predictions: [{ location: "No specific bottlenecks found in the analyzed area.", time: "N/A", risk: "Low", density: "N/A"}]
-            };
-        }
-        return result;
-    } catch(e) {
-        console.error("Flow execution failed", e);
-        // Fallback to mock data if the flow fails
+    const result = await predictiveAnalysisFlow(input);
+    
+    // Handle cases where the AI might return an empty or invalid structure
+    if (!result || !result.predictions || result.predictions.length === 0) {
         return {
-            predictions: [
-                { location: "AI Analysis currently unavailable.", time: "N/A", risk: "High", density: "N/A" },
-            ]
+            predictions: [{ location: "No specific bottlenecks found in the analyzed area.", time: "N/A", risk: "Low", density: "N/A"}]
         };
     }
+    
+    return result;
 }
