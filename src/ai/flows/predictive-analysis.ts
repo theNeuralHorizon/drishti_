@@ -116,7 +116,7 @@ export async function getBottleneckPredictions(input: BottleneckPredictionInput)
     try {
         const result = await predictiveAnalysisFlow(input);
         // Handle cases where the AI might return fewer predictions
-        if (!result.predictions || result.predictions.length === 0) {
+        if (!result || !result.predictions || result.predictions.length === 0) {
             return {
                 predictions: [{ location: "No specific bottlenecks found.", time: "N/A", risk: "Low", density: "N/A"}]
             };
