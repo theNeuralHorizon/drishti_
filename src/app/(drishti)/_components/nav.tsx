@@ -52,9 +52,9 @@ export function Nav() {
     <SidebarMenu>
       {navItems.map((item) => (
         <SidebarMenuItem key={item.href}>
-          <Link href={item.href} legacyBehavior passHref>
+          <Link href={item.href} passHref>
             <SidebarMenuButton
-              asChild
+              as="a"
               isActive={pathname === item.href}
               className={cn(
                 'justify-start',
@@ -63,10 +63,8 @@ export function Nav() {
               )}
               tooltip={item.label}
             >
-              <a>
-                <item.icon className="h-5 w-5" />
-                <span>{item.label}</span>
-              </a>
+              <item.icon className="h-5 w-5" />
+              <span>{item.label}</span>
             </SidebarMenuButton>
           </Link>
         </SidebarMenuItem>
