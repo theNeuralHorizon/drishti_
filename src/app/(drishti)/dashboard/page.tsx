@@ -18,11 +18,13 @@ import {
   Siren,
   Users,
   Loader,
+  Search,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Map as GoogleMap } from '@/components/map';
+import { Map as GoogleMap, Marker } from '@/components/map';
 import { getBottleneckPredictions } from '@/ai/flows/predictive-analysis';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { Input } from '@/components/ui/input';
 
 const quickAccessItems = [
   {
@@ -65,12 +67,16 @@ type Prediction = {
 export default function DashboardPage() {
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [center, setCenter] = useState({ lat: 12.9716, lng: 77.5946 });
+  const [customMarker, setCustomMarker] = useState<google.maps.LatLngLiteral | null>(null);
+  
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [autocomplete, setAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
 
   useEffect(() => {
     const fetchPredictions = async () => {
       try {
         setLoading(true);
-        const center = { lat: 12.9716, lng: 77.5946 }; // Default map center (Bengaluru)
         const result = await getBottleneckPredictions({ center });
         setPredictions(result.predictions);
       } catch (error) {
@@ -83,6 +89,36 @@ export default function DashboardPage() {
     fetchPredictions();
   }, []);
 
+  useEffect(() => {
+    if (inputRef.current && !autocomplete && window.google) {
+      const auto = new window.google.maps.places.Autocomplete(inputRef.current, {
+        fields: ["geometry", "name"],
+      });
+      auto.addListener('place_changed', () => {
+        const place = auto.getPlace();
+        if (place.geometry?.location) {
+          const newPos = {
+            lat: place.geometry.location.lat(),
+            lng: place.geometry.location.lng(),
+          };
+          setCenter(newPos);
+          setCustomMarker(newPos);
+        }
+      });
+      setAutocomplete(auto);
+    }
+  }, [autocomplete]);
+
+  const handleMarkerDrag = (e: google.maps.MapMouseEvent) => {
+    if (e.latLng) {
+        const newPos = {
+            lat: e.latLng.lat(),
+            lng: e.latLng.lng(),
+        };
+        setCustomMarker(newPos);
+        setCenter(newPos);
+    }
+  };
 
   return (
     <>
@@ -102,11 +138,22 @@ export default function DashboardPage() {
               Real-time crowd density and incident locations.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
             <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
-              <GoogleMap>
-                 {/* Markers can be added here */}
+              <GoogleMap center={center}>
+                 {customMarker && (
+                    <Marker 
+                      position={customMarker}
+                      title={"Custom Location"}
+                      draggable={true}
+                      onDragEnd={handleMarkerDrag}
+                    />
+                 )}
               </GoogleMap>
+            </div>
+             <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input ref={inputRef} placeholder="Search for a landmark..." className="pl-10" />
             </div>
           </CardContent>
         </Card>

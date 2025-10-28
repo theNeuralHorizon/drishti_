@@ -12,14 +12,16 @@ import {
   AlertTriangle,
   HeartPulse,
   MapPin,
+  Search,
   ShieldCheck,
   Siren,
   UserCheck,
   Users,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Map as GoogleMap, Marker, SearchBox } from '@/components/map';
-import { useState } from 'react';
+import { Map as GoogleMap, Marker } from '@/components/map';
+import { useState, useEffect, useRef } from 'react';
+import { Input } from '@/components/ui/input';
 
 const incidents = [
   {
@@ -83,13 +85,12 @@ const getMarkerIcon = (priority: string) => {
       ? '#f59e0b' // amber-500
       : '#3b82f6'; // blue-500
 
-  // Ensure google object is available
   if (typeof window === 'undefined' || !window.google || !window.google.maps) {
     return undefined;
   }
 
   return {
-    path: google.maps.SymbolPath.CIRCLE,
+    path: window.google.maps.SymbolPath.CIRCLE,
     fillColor: color,
     fillOpacity: 1,
     strokeColor: '#ffffff',
@@ -101,17 +102,29 @@ const getMarkerIcon = (priority: string) => {
 export default function DispatchPage() {
   const [center, setCenter] = useState({ lat: 12.9716, lng: 77.5946 });
   const [customMarker, setCustomMarker] = useState<google.maps.LatLngLiteral | null>(null);
+  
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [autocomplete, setAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
 
-  const handlePlaceSelected = (place: google.maps.places.PlaceResult) => {
-    if (place.geometry?.location) {
-      const newPos = {
-        lat: place.geometry.location.lat(),
-        lng: place.geometry.location.lng(),
-      };
-      setCenter(newPos);
-      setCustomMarker(newPos);
+  useEffect(() => {
+    if (inputRef.current && !autocomplete && window.google) {
+      const auto = new window.google.maps.places.Autocomplete(inputRef.current, {
+        fields: ["geometry", "name"],
+      });
+      auto.addListener('place_changed', () => {
+        const place = auto.getPlace();
+        if (place.geometry?.location) {
+          const newPos = {
+            lat: place.geometry.location.lat(),
+            lng: place.geometry.location.lng(),
+          };
+          setCenter(newPos);
+          setCustomMarker(newPos);
+        }
+      });
+      setAutocomplete(auto);
     }
-  };
+  }, [autocomplete]);
 
   const handleMarkerDrag = (e: google.maps.MapMouseEvent) => {
       if (e.latLng) {
@@ -140,10 +153,9 @@ export default function DispatchPage() {
                 Live view of incidents and response unit locations.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className='space-y-4'>
               <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
                 <GoogleMap center={center}>
-                  <SearchBox onPlaceSelected={handlePlaceSelected} />
                   {incidents.map((incident) => (
                     <Marker
                       key={incident.id}
@@ -161,6 +173,10 @@ export default function DispatchPage() {
                       />
                   )}
                 </GoogleMap>
+              </div>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input ref={inputRef} placeholder="Search to add a custom pin..." className="pl-10" />
               </div>
             </CardContent>
           </Card>

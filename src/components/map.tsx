@@ -158,8 +158,6 @@ export const Map = ({
   const [apiKey, setApiKey] = useState<string | null>(null);
 
   useEffect(() => {
-    // In a real app, you would fetch this from a secure backend
-    // For this demo, we'll use an environment variable.
     const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
     if (key) {
       setApiKey(key);
@@ -183,10 +181,10 @@ export const Map = ({
   }
 
   return (
-    <Wrapper apiKey={apiKey} render={render} libraries={['places']}>
+    <Wrapper apiKey={apiKey} render={render} libraries={['places', 'marker']}>
       <MapComponent
         center={center}
-        zoom={12}
+        zoom={14}
       >
         {children}
       </MapComponent>
@@ -195,70 +193,26 @@ export const Map = ({
 };
 
 export const Marker = (options: google.maps.MarkerOptions) => {
-  const [marker, setMarker] = useState<google.maps.Marker>();
-
-  useEffect(() => {
-    if (!marker) {
-      setMarker(new google.maps.Marker());
-    }
-
-    // remove marker from map on unmount
-    return () => {
-      if (marker) {
-        marker.setMap(null);
+    const [marker, setMarker] = useState<google.maps.Marker>();
+  
+    useEffect(() => {
+      if (!marker) {
+        setMarker(new google.maps.Marker());
       }
-    };
-  }, [marker]);
-
-  useEffect(() => {
-    if (marker) {
-      marker.setOptions(options);
-    }
-  }, [marker, options]);
-
-  return null;
-};
-
-export const SearchBox = ({
-  map,
-  onPlaceSelected,
-}: {
-  map?: google.maps.Map;
-  onPlaceSelected: (place: google.maps.places.PlaceResult) => void;
-}) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const searchBoxRef = useRef<google.maps.places.SearchBox>();
-
-  useEffect(() => {
-    if (inputRef.current && map && !searchBoxRef.current) {
-      const searchBox = new google.maps.places.SearchBox(inputRef.current);
-      searchBoxRef.current = searchBox;
-      map.controls[google.maps.ControlPosition.TOP_LEFT].push(inputRef.current);
-
-      const listener = searchBox.addListener('places_changed', () => {
-        const places = searchBox.getPlaces();
-        if (places && places.length > 0) {
-          onPlaceSelected(places[0]);
-        }
-      });
+  
+      // remove marker from map on unmount
       return () => {
-        google.maps.event.removeListener(listener);
-        // Clean up the control from the map
-        const controls = map.controls[google.maps.ControlPosition.TOP_LEFT];
-        const index = controls.getArray().indexOf(inputRef.current!);
-        if (index > -1) {
-            controls.removeAt(index);
+        if (marker) {
+          marker.setMap(null);
         }
+      };
+    }, [marker]);
+  
+    useEffect(() => {
+      if (marker) {
+        marker.setOptions(options);
       }
-    }
-  }, [inputRef, map, onPlaceSelected]);
-
-  return (
-    <Input
-      ref={inputRef}
-      type="text"
-      placeholder="Search for a landmark..."
-      className="w-72 mt-2 ml-2 bg-background/80 backdrop-blur-sm"
-    />
-  );
-};
+    }, [marker, options]);
+  
+    return null;
+  };
