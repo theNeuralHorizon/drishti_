@@ -67,7 +67,7 @@ type Prediction = {
 export default function DashboardPage() {
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const [loading, setLoading] = useState(true);
-  const [center, setCenter] = useState({ lat: 12.9716, lng: 77.5946 });
+  const [center, setCenter] = useState({ lat: 12.9716, lng: 77.5946 }); // Bengaluru
   const [customMarker, setCustomMarker] = useState<google.maps.LatLngLiteral | null>(center);
   
   const inputRef = useRef<HTMLInputElement>(null);
@@ -182,7 +182,7 @@ export default function DashboardPage() {
                         <div>
                             <p className="font-semibold">{prediction.location}</p>
                             <p className="text-sm text-muted-foreground">
-                                Risk: <span className={prediction.risk === 'High' ? 'text-destructive' : 'text-amber-500'}>{prediction.risk}</span> in ~{prediction.time}
+                                Risk: <span className={prediction.risk === 'High' ? 'text-destructive' : prediction.risk === 'Medium' ? 'text-amber-500' : 'text-green-500'}>{prediction.risk}</span> in ~{prediction.time}
                             </p>
                         </div>
                     </div>
