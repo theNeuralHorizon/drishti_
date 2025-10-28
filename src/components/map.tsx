@@ -175,8 +175,8 @@ export const Map = ({
   return (
     <Wrapper apiKey={apiKey} render={render} libraries={['places']}>
       <MapComponent
-        center={{ lat: 40.7484, lng: -73.9857 }}
-        zoom={14}
+        center={{ lat: 12.9716, lng: 77.5946 }}
+        zoom={12}
       >
         {children}
       </MapComponent>

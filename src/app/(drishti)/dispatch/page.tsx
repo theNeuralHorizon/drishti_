@@ -28,7 +28,7 @@ const incidents = [
     priority: 'Critical',
     icon: HeartPulse,
     color: 'text-red-500',
-    position: { lat: 40.75, lng: -73.9855 },
+    position: { lat: 12.9719, lng: 77.5937 }, // Near Cubbon Park
   },
   {
     id: 'INC-002',
@@ -37,7 +37,7 @@ const incidents = [
     priority: 'High',
     icon: AlertTriangle,
     color: 'text-amber-500',
-    position: { lat: 40.746, lng: -73.988 },
+    position: { lat: 12.975, lng: 77.605 }, // Near MG Road
   },
   {
     id: 'INC-003',
@@ -46,7 +46,7 @@ const incidents = [
     priority: 'Medium',
     icon: Users,
     color: 'text-blue-500',
-    position: { lat: 40.748, lng: -73.982 },
+    position: { lat: 12.9698, lng: 77.599 }, // Near UB City
   },
 ];
 

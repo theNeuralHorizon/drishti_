@@ -70,7 +70,7 @@ export default function DashboardPage() {
     const fetchPredictions = async () => {
       try {
         setLoading(true);
-        const center = { lat: 40.7484, lng: -73.9857 }; // Default map center
+        const center = { lat: 12.9716, lng: 77.5946 }; // Default map center (Bengaluru)
         const result = await getBottleneckPredictions({ center });
         setPredictions(result.predictions);
       } catch (error) {
