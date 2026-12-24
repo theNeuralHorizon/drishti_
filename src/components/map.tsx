@@ -144,7 +144,7 @@ const render = (status: Status) => {
         </div>
       );
     case Status.SUCCESS:
-      return null;
+      return <></>;
   }
 };
 
@@ -192,7 +192,11 @@ export const Map = ({
   );
 };
 
-export const Marker = (options: google.maps.MarkerOptions) => {
+type MarkerProps = google.maps.MarkerOptions & {
+  onDragEnd?: (e: google.maps.MapMouseEvent) => void;
+};
+
+export const Marker = ({ onDragEnd, ...options }: MarkerProps) => {
     const [marker, setMarker] = useState<google.maps.Marker>();
   
     useEffect(() => {
@@ -213,6 +217,12 @@ export const Marker = (options: google.maps.MarkerOptions) => {
         marker.setOptions(options);
       }
     }, [marker, options]);
+
+    useEffect(() => {
+      if (!marker || !onDragEnd) return;
+      const listener = marker.addListener('dragend', onDragEnd);
+      return () => listener.remove();
+    }, [marker, onDragEnd]);
   
     return null;
   };

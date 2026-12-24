@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { detectAnomaliesAction } from './actions';
+import { detectAnomaliesAction, type AnomalyDetectionState } from './actions';
 import { Progress } from '@/components/ui/progress';
 
 const crowdImages = PlaceHolderImages.filter((img) =>
@@ -47,7 +47,7 @@ const anomalyIcons: { [key: string]: React.ElementType } = {
   default: AlertTriangle,
 };
 
-const initialState = { anomalies: [] };
+const initialState: AnomalyDetectionState = { anomalies: [] };
 
 export default function AnomalyDetectionPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);

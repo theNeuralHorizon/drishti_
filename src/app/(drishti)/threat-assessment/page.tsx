@@ -14,7 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { assessThreatAction } from './actions';
+import { assessThreatAction, type ThreatAssessmentState } from './actions';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -35,7 +35,7 @@ function SubmitButton() {
   );
 }
 
-const initialState = {
+const initialState: ThreatAssessmentState = {
   threatLevel: null,
   confidence: null,
   summary: null,

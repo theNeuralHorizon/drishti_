@@ -122,7 +122,7 @@ const predictiveAnalysisFlow = ai.defineFlow(
     inputSchema: BottleneckPredictionInputSchema,
     outputSchema: BottleneckPredictionOutputSchema,
   },
-  async (input) => {
+  async (input): Promise<BottleneckPredictionOutput> => {
     try {
         const { output } = await predictiveAnalysisPrompt(input);
         return output!;
