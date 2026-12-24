@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import {
+  AlertTriangle,
   Camera,
   Loader,
   Locate,
@@ -24,7 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { findMissingPersonAction } from './actions';
+import { findMissingPersonAction, type MissingPersonState } from './actions';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -47,7 +48,7 @@ function SubmitButton() {
   );
 }
 
-const initialState = {
+const initialState: MissingPersonState = {
   status: null,
   location: null,
   confidence: null,

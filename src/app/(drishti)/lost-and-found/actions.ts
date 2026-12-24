@@ -22,10 +22,17 @@ const schema = z.object({
 });
 
 
+export type MissingPersonState = {
+  status: 'found' | 'not_found' | 'error' | null;
+  location: string | null;
+  confidence: number | null;
+  notes: string | null;
+};
+
 export async function findMissingPersonAction(
-  prevState: any,
+  prevState: MissingPersonState,
   formData: FormData
-) {
+): Promise<MissingPersonState> {
   const validatedFields = schema.safeParse({
     photo: formData.get('photo'),
     additionalDetails: formData.get('additionalDetails'),

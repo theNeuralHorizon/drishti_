@@ -20,10 +20,17 @@ const schema = z.object({
 });
 
 
+export type ThreatAssessmentState = {
+  threatLevel: 'Low' | 'Medium' | 'High' | 'Critical' | null;
+  confidence: number | null;
+  summary: string | null;
+  error: string | null;
+};
+
 export async function assessThreatAction(
-  prevState: any,
+  prevState: ThreatAssessmentState,
   formData: FormData
-) {
+): Promise<ThreatAssessmentState> {
   const validatedFields = schema.safeParse({
     video: formData.get('video'),
   });

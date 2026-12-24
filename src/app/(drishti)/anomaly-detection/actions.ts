@@ -25,10 +25,14 @@ const mockAnomalies = {
 }
 
 
+export type AnomalyDetectionState = {
+  anomalies: { type: string; confidence: number; locationDescription: string }[];
+};
+
 export async function detectAnomaliesAction(
-  prevState: any,
+  prevState: AnomalyDetectionState,
   formData: FormData
-) {
+): Promise<AnomalyDetectionState> {
   const validatedFields = schema.safeParse({
     videoDataUri: formData.get('videoDataUri'),
   });

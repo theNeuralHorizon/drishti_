@@ -58,21 +58,21 @@ export function Nav() {
     <SidebarMenu>
       {navItems.map((item) => (
         <SidebarMenuItem key={item.href}>
-          <Link href={item.href} passHref>
-            <SidebarMenuButton
-              as="a"
-              isActive={pathname === item.href}
-              className={cn(
-                'justify-start',
-                pathname === item.href &&
-                  'bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary'
-              )}
-              tooltip={item.label}
-            >
+          <SidebarMenuButton
+            asChild
+            isActive={pathname === item.href}
+            className={cn(
+              'justify-start',
+              pathname === item.href &&
+                'bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary'
+            )}
+            tooltip={item.label}
+          >
+            <Link href={item.href}>
               <item.icon className="h-5 w-5" />
               <span>{item.label}</span>
-            </SidebarMenuButton>
-          </Link>
+            </Link>
+          </SidebarMenuButton>
         </SidebarMenuItem>
       ))}
     </SidebarMenu>
